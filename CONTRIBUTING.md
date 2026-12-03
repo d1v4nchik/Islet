@@ -41,8 +41,9 @@ You can work on the design without signing in to anything:
 | `Sources/GoogleAuth.swift` | Google sign-in (OAuth with PKCE and a loopback redirect) and token storage |
 | `Sources/GoogleCalendarAPI.swift` | Google Calendar requests and turning them into events (including colors) |
 | `Sources/NotionTasks.swift` | Notion tasks: finding the database, reading tasks, ticking them off |
+| `Sources/Updater.swift` | Auto-updates from GitHub releases, with signature checks |
 | `Sources/Snapshot.swift` | Sample data, screenshots and the app icon |
-| `build.sh` / `release.sh` | Build the app / build a universal `Islet.dmg` |
+| `build.sh` / `release.sh` | Build the app / build a universal `Islet.dmg` and the signed update package |
 | `install.sh` | The one-line installer from the README |
 
 Credentials and settings live in `~/Library/Application Support/Islet`, never in the repo.
@@ -62,6 +63,14 @@ Credentials and settings live in `~/Library/Application Support/Islet`, never in
    bar item, switch tabs, and use **Preview Heads-up** from the right-click menu. Most bugs here only show up with real
    mouse movement.
 5. If your change affects how things look, re-render the screenshots with `--snapshot docs` and include them.
+
+## Releasing (maintainer)
+
+1. Bump `CFBundleShortVersionString` in `Info.plist`.
+2. `./release.sh` builds `Islet.dmg`, `Islet.zip` and `Islet.zip.sig` (signed with `~/.config/islet/update-key`).
+3. Publish a GitHub release tagged `v<version>` with all three files. Installed copies pick it up within a few hours.
+
+To try an update without publishing: `Islet --apply-update Islet.zip Islet.zip.sig /path/to/a/copy/Islet.app`.
 
 ## Submitting a pull request
 

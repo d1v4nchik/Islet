@@ -25,7 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/d1v4nchik/Islet/main/install.sh | b
 ```
 
 Or **[get Islet.dmg](https://github.com/d1v4nchik/Islet/releases/latest)** (see [Installing](#installing)).
-macOS 14 or newer, Apple Silicon or Intel.
+macOS 14 or newer, Apple Silicon or Intel. Once installed, Islet updates itself.
 
 ## What It Is
 
@@ -39,6 +39,8 @@ macOS 14 or newer, Apple Silicon or Intel.
 - **A heads-up, not an alarm.** Five minutes before an event, a slim pill drops out of the notch with a Join button,
   then tucks itself away.
 - **Your colors.** Every event keeps its Google Calendar color, brightened a little so it reads on black.
+- **Always up to date.** New versions download in the background and install themselves at a quiet moment, when
+  you're away and nothing is about to start. Islet restarts in about a second.
 
 <table>
   <tr>
@@ -63,6 +65,7 @@ macOS 14 or newer, Apple Silicon or Intel.
 | Join a call | **Join** on the event or the heads-up |
 | Tick off a task | Click it (click again to undo) |
 | See what a heads-up looks like | Right-click › **Preview Heads-up** |
+| Update now | Right-click › **Check for Updates…** |
 | Calendars, accounts, Launch at Login, Quit | Right-click the notch or the menu bar item |
 
 ## Installing
@@ -112,7 +115,7 @@ Only the Xcode Command Line Tools are needed.
 
 ```bash
 ./build.sh        # build/Islet.app for this Mac
-./release.sh      # universal build/Islet.dmg
+./release.sh      # universal build/Islet.dmg, plus the signed update package
 ```
 
 ## Contributing

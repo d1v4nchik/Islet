@@ -86,6 +86,7 @@ final class CalendarModel: ObservableObject {
         auth = GoogleAuth()
         connection = !auth.hasClient ? .noClient : (auth.isSignedIn ? .connected : .signedOut)
         tasksState = notion.isConnected ? .ok : .notConnected
+        if notion.isConnected { tasks = notion.cachedTasks() }   // instant, refreshed right after launch
     }
 
     /// Used for design snapshots.
@@ -144,6 +145,14 @@ final class CalendarModel: ObservableObject {
         case 0: return "All done"
         case 1: return "1 left today"
         default: return "\(n) left today"
+        }
+    }
+
+    /// Something starts (or just started) within the next 10 minutes: not a good time to restart for an update.
+    var somethingStartsSoon: Bool {
+        events.contains { e in
+            let d = e.start.timeIntervalSince(now)
+            return d > -60 && d < 600
         }
     }
 
@@ -442,6 +451,7 @@ final class CalendarModel: ObservableObject {
                     if fresh != tasks { tasks = fresh }
                     tasksState = .ok
                 }
+                notion.saveCache(fresh)
             } catch NotionError.badToken {
                 tasksState = .badToken
             } catch NotionError.notShared {
@@ -454,6 +464,16 @@ final class CalendarModel: ObservableObject {
         }
     }
 
+    /// Opening the panel or the Tasks tab pulls fresh data in the background (what's on screen stays put meanwhile).
+    func refreshOnOpen() {
+        if auth.isSignedIn && Date().timeIntervalSince(lastFetch) > 60 { refresh() }
+        refreshTasksIfStale()
+    }
+
+    func refreshTasksIfStale(_ seconds: Double = 15) {
+        if notion.isConnected && Date().timeIntervalSince(lastTasksFetch) > seconds { refreshTasks() }
+    }
+
     func toggleTask(_ id: String) {
         guard let i = tasks.firstIndex(where: { $0.id == id }) else { return }
         let done = !tasks[i].done
@@ -464,6 +484,7 @@ final class CalendarModel: ObservableObject {
             defer { pendingTasks.remove(id) }
             do {
                 try await notion.setDone(id, done)
+                notion.saveCache(tasks)
             } catch {
                 if let j = tasks.firstIndex(where: { $0.id == id }) {
                     withAnimation { tasks[j].done = !done }

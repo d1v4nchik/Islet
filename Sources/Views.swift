@@ -216,6 +216,9 @@ struct ExpandedView: View {
         }
         .padding(.bottom, 12)
         .frame(width: Style.expandedWidth)
+        .onChange(of: ui.tab) { _, tab in
+            if tab == .tasks { model.refreshTasksIfStale(10) }
+        }
     }
 }
 

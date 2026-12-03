@@ -44,6 +44,7 @@ final class IslandController: NSObject {
     let model: CalendarModel
     let ui = IslandUI()
     let panel = IslandPanel()
+    let updater = Updater()
     private var host: IslandHostingView<IslandRoot>!
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var statusHost: PassthroughHostingView<StatusLabel>?
@@ -77,6 +78,15 @@ final class IslandController: NSObject {
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(screensChanged),
                                                           name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         installMonitors()
+
+        // Updates install themselves only when a restart would go unnoticed.
+        updater.isQuietMoment = { [weak self] in
+            guard let self else { return false }
+            let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState,
+                                                               eventType: CGEventType(rawValue: ~0)!)
+            return !self.isOpen && self.model.peek == nil && !self.model.somethingStartsSoon && idle >= 60
+        }
+        updater.start()
     }
 
     // MARK: Menu bar item
@@ -181,6 +191,7 @@ final class IslandController: NSObject {
     /// Reopened before the close finished: still start on Today.
     private func prepareToOpen() {
         model.dismissPeek()
+        model.refreshOnOpen()
         if let work = resetWork {
             work.cancel()
             resetWork = nil
@@ -404,6 +415,15 @@ final class IslandController: NSObject {
         notionItem.submenu = nm
         menu.addItem(notionItem)
 
+        switch updater.state {
+        case .ready(let v):
+            _ = item("Restart to Update to \(v)", #selector(checkForUpdates), symbol: "arrow.down.circle")
+        case .downloading(let v):
+            item("Downloading \(v)…", #selector(checkForUpdates), symbol: "arrow.down.circle").isEnabled = false
+        default:
+            _ = item("Check for Updates…", #selector(checkForUpdates), symbol: "arrow.down.circle")
+        }
+
         let login = item("Launch at Login", #selector(toggleLogin), symbol: "power")
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
@@ -429,6 +449,7 @@ final class IslandController: NSObject {
     @objc private func signOut() { model.signOut() }
     @objc private func chooseClient() { model.chooseClientFile() }
     @objc private func quit() { NSApp.terminate(nil) }
+    @objc private func checkForUpdates() { updater.check(manual: true) }
     @objc private func connectNotion() { close(); model.connectNotion() }
     @objc private func disconnectNotion() { model.disconnectNotion() }
     @objc private func openNotion() { model.openTasksInNotion() }

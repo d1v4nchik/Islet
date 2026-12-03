@@ -13,8 +13,13 @@ APP="$WORK/Islet.app"
 SDK="$(xcrun --show-sdk-path)"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
+# Compile from a local copy: if the project sits in an iCloud folder, iCloud may be downloading or swapping files
+# while the compiler reads them.
+mkdir -p "$WORK/src"
+cp Sources/*.swift "$WORK/src/"
+
 compile() {
-  xcrun swiftc -O -swift-version 5 -target "$1-apple-macos14.0" -sdk "$SDK" Sources/*.swift -o "$2"
+  xcrun swiftc -O -swift-version 5 -target "$1-apple-macos14.0" -sdk "$SDK" "$WORK"/src/*.swift -o "$2"
 }
 
 if [ "${1:-}" = "universal" ]; then

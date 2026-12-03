@@ -20,6 +20,37 @@ MainActor.assumeIsolated {
         exit(0)
     }
 
+    // Maintainer tools for signed updates (see release.sh).
+    if let i = args.firstIndex(of: "--make-update-key"), i + 1 < args.count {
+        do { print(try Updater.makeKey(in: args[i + 1])) } catch { fputs("\(error.localizedDescription)\n", stderr); exit(1) }
+        exit(0)
+    }
+    if let i = args.firstIndex(of: "--sign-update"), i + 2 < args.count {
+        do { print(try Updater.sign(args[i + 1], keyFile: args[i + 2])) } catch { fputs("\(error.localizedDescription)\n", stderr); exit(1) }
+        exit(0)
+    }
+    if let i = args.firstIndex(of: "--update-dry-run"), i + 1 < args.count {
+        let from = args[i + 1]
+        Task {
+            do { print(try await Updater.dryRun(from: from)) } catch { print("failed:", error.localizedDescription) }
+            exit(0)
+        }
+        RunLoop.main.run()
+    }
+    // Tries an update without the internet: --apply-update Islet.zip Islet.zip.sig /path/to/Islet.app
+    if let i = args.firstIndex(of: "--apply-update"), i + 3 < args.count {
+        do {
+            let zip = try Data(contentsOf: URL(fileURLWithPath: args[i + 1]))
+            let sig = try String(contentsOfFile: args[i + 2], encoding: .utf8)
+            let fresh = try Updater.prepare(zip: zip, signature: sig)
+            print("installed:", try Updater.place(fresh, at: URL(fileURLWithPath: args[i + 3])).path)
+        } catch {
+            fputs("refused: \(error.localizedDescription)\n", stderr)
+            exit(1)
+        }
+        exit(0)
+    }
+
     if let i = args.firstIndex(of: "--icon"), i + 1 < args.count {
         Snapshot.icon(to: args[i + 1])
         exit(0)

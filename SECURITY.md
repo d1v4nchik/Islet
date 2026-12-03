@@ -37,5 +37,9 @@ Treat these files as sensitive. To revoke access, sign out from Islet's right-cl
 [Google Account › Security › Third-party access](https://myaccount.google.com/connections), and delete the
 integration in Notion.
 
+Updates come only from this repository's GitHub releases, over HTTPS, and Islet installs one only if it's signed with
+the maintainer's update key (Ed25519; the private half never leaves the maintainer's Mac). A download that's been
+tampered with, or signed with any other key, is refused.
+
 During Google sign-in, Islet briefly listens on `127.0.0.1` (your Mac only) to receive the sign-in response, as Google
 recommends for desktop apps, and stops as soon as it arrives.

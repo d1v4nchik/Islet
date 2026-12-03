@@ -56,7 +56,7 @@ enum Snapshot {
         func task(_ id: String, _ title: String, _ day: Int, _ color: String, done: Bool = false) -> TaskItem {
             let d = Calendar.current.date(byAdding: .day, value: day, to: sod)!
             return TaskItem(id: id, title: title, dueDay: NotionTasks.dayKey(d), done: done,
-                            tagColor: NotionTasks.notionColor(color), url: nil)
+                            tagColorName: color, url: nil)
         }
         let tasks = [
             task("t1", "Essay first draft", -1, "red"),
